@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kasama}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-kasama}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kasama} -d ${POSTGRES_DB:-kasama}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  kasama:
+    # 本地构建（docker compose build）或直接使用镜像
+    image: ${KASAMA_IMAGE:-kasama/kasama:7.0.0}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      KASAMA_PG_DSN: postgres://${POSTGRES_USER:-kasama}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-kasama}?sslmode=disable
+      # LLM（OpenAI 兼容；DeepSeek 需 GODEBUG 走 HTTP/1.1）
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      KASAMA_LLM_PROVIDER: ${KASAMA_LLM_PROVIDER:-openai}
+      KASAMA_LLM_MODEL: ${KASAMA_LLM_MODEL:-deepseek-chat}
+      KASAMA_LLM_BASE_URL: ${KASAMA_LLM_BASE_URL:-https://api.deepseek.com/v1}
+      KASAMA_LLM_PROXY: ${KASAMA_LLM_PROXY:-}
+      GODEBUG: ${GODEBUG:-http2client=0}
+    ports:
+      - "8790:8790"                 # API + UI
+      - "127.0.0.1:8799:8799"       # 流量录制代理（只对本机暴露）
+    volumes:
+      # 数据目录（jwt.key、SQLite 系列、transcripts 等）：容器重建不丢
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8790/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
