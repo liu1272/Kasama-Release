@@ -6,7 +6,7 @@
 - 部署：[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
 - 使用：[`docs/USAGE.md`](docs/USAGE.md)
 
-**当前版本：7.0.0**
+**当前版本：7.1.0**
 
 ## 产品简介
 
@@ -34,5 +34,5 @@ docker compose up -d --build
 
 | 平台 | 文件 |
 |---|---|
-| Linux x64 | `kasama-7.0.0-linux-amd64.tar.gz` |
-| Windows x64 | `kasama-7.0.0-windows-amd64.tar.gz` |
+| Linux x64 | `kasama-7.1.0-linux-amd64.tar.gz` |
+| Windows x64 | `kasama-7.1.0-windows-amd64.tar.gz` |

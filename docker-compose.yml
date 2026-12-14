@@ -16,7 +16,7 @@ services:
 
   kasama:
     # 本地构建（docker compose build）或直接使用镜像
-    image: ${KASAMA_IMAGE:-kasama/kasama:7.0.0}
+    image: ${KASAMA_IMAGE:-kasama/kasama:7.1.0}
     build:
       context: .
       dockerfile: Dockerfile
